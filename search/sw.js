@@ -1,6 +1,6 @@
 /* Xross Stars 卡片搜尋 service worker
  * 同網域檔案（頁面、card_info.js、common.js、圖示）採「網路優先、離線時用快取」；卡圖交給瀏覽器快取。 */
-var CACHE = 'xstarssearch-v2';
+var CACHE = 'xstarssearch-v3';
 var PRECACHE = ['./', './index.html', './app.js', './style.css', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', '../js/card_info.js', '../js/common.js'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(PRECACHE); }).then(function(){ return self.skipWaiting(); }));
