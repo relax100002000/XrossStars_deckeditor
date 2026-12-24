@@ -76,6 +76,7 @@ function buildFilterControls()
 	fillSelect("#selectRarity", "--稀有度--", RARITY_LIST);
 	var names = cardData.filter(function(c) { return c[TYPE] == "リーダー"; }).sort(function(a, b) { return a[KANA].localeCompare(b[KANA], "ja"); }).map(function(c) { return c[NAME]; });
 	fillSelect("#selectLeader", "--リーダーと専用カード--", names);
+	fillSelect("#selectTeam", "--所屬--", TEAM_LIST.concat([NO_TEAM]));
 	fillSelect("#selectProduct", "--全部商品--", SET_LIST.map(function(x) { return x[0]; }), setLabel);
 }
 
@@ -128,7 +129,7 @@ function buildResultSlots()
 var hayCache = {};
 function haystack(c)
 {
-	return hayCache[c[ID]] || (hayCache[c[ID]] = nameKey([c[NAME], c[KANA], c[TYPE], c[COLOR], kindOf(c), c[TT], ruleText(c), c[TEXT].replace(/\n/g, " "),
+	return hayCache[c[ID]] || (hayCache[c[ID]] = nameKey([c[NAME], c[KANA], c[TYPE], c[COLOR], kindOf(c), c[TT], ruleText(c), teamsOf(c).join(" "), c[TEXT].replace(/\n/g, " "),
 		ALT_ART[c[ID]].map(function(a) { return a[0] + " " + a[2] + " " + a[5]; }).join(" ")].join(" ")));
 }
 
@@ -156,6 +157,7 @@ function search(keepPage)
 		if(c[COST] !== "" && costs.indexOf(c[COST]) == -1) return false;
 		if(onlyUsable && !isUsable(c, curDeck)) return false;
 		if(!is("selectKind", kindOf(c)) || !is("selectTT", c[TT]) || !is("selectHP", c[HP]) || !is("selectLeader", leaderOf(c))) return false;
+		if(val.selectTeam != "0" && teamsOf(c).indexOf(val.selectTeam) == -1) return false;
 		if(val.selectRarity != "0" && !anyArt(c, function(a) { return a[1] == val.selectRarity; })) return false;
 		if(val.selectProduct != "0" && !anyArt(c, function(a) { return setOf(a[0]) == val.selectProduct; })) return false;
 		if(!keywords.length) return true;
@@ -348,6 +350,7 @@ function showAlldeck()
 		renderZone(z);
 		setCount("#" + z + "Count", curDeck[z].length, ZONE_MAX[z]);
 	});
+	$("#teamCount").text(TEAM_LIST.map(function(t) { var n = curDeck.leader.filter(function(c) { return teamsOf(c).indexOf(t) != -1; }).length; return n ? t + " " + n : ""; }).filter(Boolean).join("・"));
 	setCount("#aceCount", aceCount(curDeck), ACE_MAX);
 	$("#mainDetail").html(main.length ? "アタック " + num(function(c) { return c[TYPE] == "アタック"; }) + "・メモリア " + num(function(c) { return c[TYPE] == "メモリア"; }) + "　" +
 		COLOR_LIST.map(function(k) { var n = num(function(c) { return c[COLOR] == k; }); return n ? chip(COLOR_HEX[k], k + " " + n) : ""; }).filter(Boolean).join("　") : "");
@@ -490,6 +493,7 @@ function showInfotable(c)
 	str += infoRow("卡名", "<b>" + escapeHtml(art[5] || c[NAME]) + "</b><br><span class='sub-note'>" + escapeHtml(c[KANA]) + "</span>");
 	str += infoRow("種類", escapeHtml(c[TYPE]) + (c[TT] ? "（" + c[TT] + "）" : "") + (c[ACE] ? "　<i class='tk' style='background:#b8860b'>ACE</i>" : ""));
 	if(c[COLOR] != "無") str += infoRow("顏色", chip(COLOR_HEX[c[COLOR]], c[COLOR]));
+	if(c[TYPE] == "リーダー") str += infoRow("所屬", escapeHtml(teamsOf(c).join("・")));
 	if(c[COST] !== "") str += infoRow("コスト", c[COST]);
 	if(c[HP]) str += infoRow("体力/攻撃力", c[HP] + " / " + c[ATK] + "　→　覚醒 " + c[AHP] + " / " + c[AATK]);
 	if(c[RULE]) str += infoRow("ビルドルール", escapeHtml(ruleText(c)));
@@ -907,6 +911,8 @@ function showVersion()
 {
 	alert("Xross Stars Deck Builder（非官方）\n" +
 		"(based on WIXOSS_deckeditor by ZZZ)\n\n" +
+		"20261224 v1.01\n" +
+		"1.新增リーダー所屬（CR／Neo-Porte／REJECT／VSPO!）的顯示與篩選\n\n" +
 		"20261224 v1.00\n" +
 		"1.First release.\n" +
 		"2.收錄 BP01～BP05、ST01～ST04、AN01、プロモ 全 " + cardData.length + " 種卡片 / " + Object.keys(artToId).length + " 個版本（" + DATA_DATE + "）\n" +

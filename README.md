@@ -18,7 +18,7 @@ Xross Stars（クロススターズ／クロスタ）的組牌器，以 WIXOSS_d
 ## 卡片搜尋頁（search/index.html）
 手機友善，可安裝成 App；牌組與註解和 `index.html` 共用（localStorage）。
 
-- 搜尋語法：`c:`顏色 `t:`種類 `k:`構築分類 `l:`リーダー（本人＋專用卡） `s:`商品代碼 `a:`繪師 `is:`標記（ace／exclusive／neutral／echo／ban）；`cost` `hp` 可用 `= > >= < <= !=`。例：`c:紅 t:アタック cost<=1`、`l:Ras`、`is:ace 回復`
+- 搜尋語法：`c:`顏色 `t:`種類 `k:`構築分類 `l:`リーダー（本人＋專用卡） `team:`所屬 `s:`商品代碼 `a:`繪師 `is:`標記（ace／exclusive／neutral／echo／ban）；`cost` `hp` 可用 `= > >= < <= !=`。例：`c:紅 t:アタック cost<=1`、`l:Ras`、`is:ace 回復`
 - 底部牌組列：展開時點卡＝加入，長按＝看詳細；長按牌組裡的卡＝換卡圖
 - 更新檔案後要把 `search/sw.js` 的 `CACHE` 版本往上加
 
@@ -40,7 +40,7 @@ Xross Stars（クロススターズ／クロスタ）的組牌器，以 WIXOSS_d
 [公式カードリスト](https://xross-stars.com/card)（2026-12-24 取得）：BP01～BP05、ST01～ST04、AN01、LO、PR，共 441 種／824 個版本。
 
 - 更新：在官方カードリスト頁的 Console 執行 `tools/export_card_info_console.js`，用下載的檔案覆蓋 `js/card_info.js`（Limited・BAN 也會一起更新）
-- 官網資料沒有リーダー的所屬（「CR」「VSPO!」等），所以不能用所屬篩選
+- リーダー的所屬（CR／Neo-Porte／REJECT／VSPO!）不在卡片欄位裡，是用官網的 tag 篩選反查的（`tag` 要搭配 `type=leader` 才有作用）
 
 ## 卡圖
 卡圖外連官網，本 repo 不含卡圖。把 `js/common.js` 的 `SHOW_CARD_IMG` 改成 `false` 會全部改用文字卡。
@@ -48,5 +48,8 @@ Xross Stars（クロススターズ／クロスタ）的組牌器，以 WIXOSS_d
 © Game & Co.
 
 ## Release note
+20261224 v1.01
+1. 新增リーダー所屬的顯示與篩選（選所屬時連同專用卡一起列出）
+
 20261224 v1.00
 1. First release.

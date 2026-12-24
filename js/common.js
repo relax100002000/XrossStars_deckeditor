@@ -34,7 +34,7 @@ var cardByName = {};	// 正規化卡名 → 列 (卡名不重複)
 var artToId = {};		// 版本卡號 → 卡號
 var exclusive = {};		// リーダー名 → 專用卡 [列]
 var setByCode = {};
-const ART = 14;	// 牌組列才有：所選版本的卡號
+const ART = 15;	// 牌組列才有：所選版本的卡號
 
 (function() {
 	SET_LIST.forEach(function(x) { setByCode[x[0]] = x; });
@@ -74,6 +74,14 @@ function kindOf(c)
 }
 // 卡片相關的リーダー：リーダー本身或其專用卡
 function leaderOf(c) { var r = ruleOf(c); return c[TYPE] == "リーダー" ? c[NAME] : r && r.leader ? r.leader : ""; }
+
+const NO_TEAM = "所屬なし";
+// 所屬：リーダー本身，或專用卡所屬的リーダー；沒有所屬的リーダー為 NO_TEAM，其他卡為空
+function teamsOf(c)
+{
+	var l = leaderOf(c) && cardFromName(leaderOf(c));
+	return !l ? [] : l[TEAM] ? l[TEAM].split("|") : [NO_TEAM];
+}
 
 /* ========================================================= */
 /*  Card image (text placeholder when the image cannot load)  */

@@ -11,7 +11,7 @@
 	const s = v => v === undefined || v === null ? "" : String(v);
 	const uniqueBy = (a, f) => [...new Map(a.map(x => [f(x), x])).values()];
 
-	function build(cards, products, restrictions, date) {
+	function build(cards, products, restrictions, teams, date) {
 		const no = c => c.card_product.code + "-" + c.card_number;
 		const path = u => {
 			if(!u) return "";
@@ -50,7 +50,7 @@
 				f: +f, set: setIdx[c.card_product.code], n: c.card_number,
 				row: [no(c), c.name, s(c.name_kana), +f == TICKET_FAMILY ? "PPチケット" : TYPE_NAME[c.card_type.internal_id], c.card_color.name, s(c.cost), c.is_ace ? "1" : "",
 					rule, s(c.hp), s(c.atk), s(c.awaken_hp), s(c.awaken_atk), { equipment: "装備", consumption: "消費" }[c.card_type.internal_id == "tactics" ? c.tactics_type : ""] || "",
-					s(c.effect).replace(/\r/g, "").replace(/\n{2,}/g, "\n").trim()],
+					s(c.effect).replace(/\r/g, "").replace(/\n{2,}/g, "\n").trim(), (teams[f] || []).join("|")],
 				art: v.map(x => [no(x), x.card_rarity.display_name, s(x.illustrator_name), path(x.image_url), path(x.awaken_image_url), x.name != c.name ? x.name : ""])
 			};
 		}).sort((a, b) => a.set - b.set || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
@@ -64,9 +64,10 @@
 			"\tbuilt: " + date + " (" + list.length + " cards / " + cards.length + " printings)\n" +
 			"\tregenerate: tools/export_card_info_console.js (勿手改)\n\t© Game & Co.\n*/\n\n" +
 			"const ID = 0;\t// 卡號 (最早的一般版)\nconst NAME = 1;\nconst KANA = 2;\nconst TYPE = 3;\t// リーダー / アタック / メモリア / タクティクス / PPチケット / PPカード\nconst COLOR = 4;\t// 赤 青 黄 緑 無\nconst COST = 5;\nconst ACE = 6;\t// 1 = ACE\n" +
-			"const RULE = 7;\t// ビルドルール：L|リーダー名、C|色|體數\nconst HP = 8;\nconst ATK = 9;\nconst AHP = 10;\t// 覚醒後\nconst AATK = 11;\nconst TT = 12;\t// タクティクス：装備 / 消費\nconst TEXT = 13;\n\n" +
+			"const RULE = 7;\t// ビルドルール：L|リーダー名、C|色|體數\nconst HP = 8;\nconst ATK = 9;\nconst AHP = 10;\t// 覚醒後\nconst AATK = 11;\nconst TT = 12;\t// タクティクス：装備 / 消費\nconst TEXT = 13;\nconst TEAM = 14;\t// リーダー的所屬 (| 區隔)\n\n" +
 			"const DATA_DATE = " + j(date) + ";\nconst IMG_BASE = " + j(IMG) + ";\n\n" +
 			"// [代碼, 商品名] 新 → 舊\nconst SET_LIST = [\n" + sets.map(p => "\t" + j([p.code, p.name])).join(",\n") + "\n];\n\n" +
+			"// リーダー的所屬\nconst TEAM_LIST = " + j([...new Set(Object.values(teams).flat())].sort()) + ";\n\n" +
 			"// Limited・BAN：卡號 → 可放張數 (0 = BAN)\nconst LIMIT = " + j(limit) + ";\n\n" +
 			"const cardData = [\n" + list.map(x => j(x.row)).join(",\n") + "\n];\n\n" +
 			"// 卡號 → 各版本 [版本卡號, 稀有度, 繪師, 卡圖, 覚醒面, 版本名稱(和卡名不同時)]\nconst ALT_ART = {\n" + list.map(x => j(x.row[0]) + ":" + j(x.art)).join(",\n") + "\n};\n";
@@ -76,16 +77,22 @@
 
 	(async function() {
 		const get = async u => { const r = await fetch(u); if(!r.ok) throw new Error(u + " → " + r.status); return r.json(); };
-		const all = async (u, key) => {	// limit 上限 1000，一頁一頁取完
-			let out = [], products = [];
+		const all = async (u, key, query) => {	// limit 上限 1000，一頁一頁取完
+			let out = [], products = [], tags = [];
 			for(let page = 1; ; page++) {
-				const j = await get(u + "?limit=500&page=" + page);
-				out = out.concat(j[key]); products = j.products || products;
-				if(!j.page_info.has_next_page) return { out, products };
+				const j = await get(u + "?limit=500&page=" + page + (query || ""));
+				out = out.concat(j[key]); products = j.products || products; tags = j.tags || tags;
+				if(!j.page_info.has_next_page) return { out, products, tags };
 			}
 		};
 		const a = await all(API, "cards"), b = await all(API + "/restrictions", "restrictions");
-		const text = build(a.out, a.products, b.out, new Date().toISOString().slice(0, 10));
+		// 卡片資料裡沒有所屬欄位，要用 tag 篩選反查；tag 只有搭配 type=leader 才有作用
+		const teams = {};
+		for(const t of a.tags) {
+			const r = await all(API, "cards", "&type=leader&tag=" + encodeURIComponent(t.internal_id));
+			new Set(r.out.map(c => c.family_id)).forEach(f => { (teams[f] = teams[f] || []).push(t.name); });
+		}
+		const text = build(a.out, a.products, b.out, teams, new Date().toISOString().slice(0, 10));
 		root.__cardInfo = text;
 		if(root.__noDownload) return;
 		const link = document.createElement("a");

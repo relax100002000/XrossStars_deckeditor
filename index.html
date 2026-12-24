@@ -241,7 +241,7 @@
 					<table oncontextmenu="return false;">
 						<tr>
 							<td style="vertical-align: top; white-space: nowrap;">
-								<span class="zone-title">リーダー</span> <span class="zone-count" id="leaderCount"></span>
+								<span class="zone-title">リーダー</span> <span class="zone-count" id="leaderCount"></span>&ensp;<span class="zone-count" id="teamCount" style="font-size: 13px;"></span>
 								&emsp;<button class="small-btn" onclick="addLeaderCards();" title="把目前リーダー的專用アタック・メモリア各補到 4 張">＋ 專用卡各 4 張</button>
 								<div id="leaderZone"></div>
 							</td>
@@ -259,7 +259,7 @@
 								<span class="zone-title">PPチケット</span> <span class="zone-count" id="ticketCount"></span>
 								<div id="ticketZone"></div>
 							</td>
-							<td style="vertical-align: top; padding-left: 8px;"><div id="deckWarn" style="max-height: 110px; overflow: auto;"></div></td>
+							<td style="vertical-align: top; padding-left: 8px;"><div id="deckWarn" style="max-height: 225px; overflow: auto;"></div></td>
 						</tr>
 					</table>
 				</td>
@@ -280,6 +280,7 @@
 					</div>
 					<div class="frow">
 						<select id="selectLeader" class="filter-select"></select>
+						<select id="selectTeam" class="filter-select"></select>
 						<select id="selectKind" class="filter-select"></select>
 						<select id="selectTT" class="filter-select"></select>
 						<select id="selectHP" class="filter-select"></select>

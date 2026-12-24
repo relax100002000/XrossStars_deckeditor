@@ -29,6 +29,7 @@ var CARDS = cardData.map(function(c, i){
 			tt: c[TT] ? [c[TT]] : [],
 			hp: c[HP] ? [c[HP]] : [],
 			leader: lead ? [lead] : [],
+			team: teamsOf(c),
 			set: sets
 		},
 		costN: n0(c[COST]), hpN: n0(c[HP]),
@@ -48,6 +49,7 @@ var FACETS = [
 	{key:'kind', label:'構築分類', values: KIND_LIST},
 	{key:'tt', label:'タクティクス', values:['装備','消費']},
 	{key:'hp', label:'体力', values:['100','110']},
+	{key:'team', label:'所屬（リーダーと専用カード）', values: TEAM_LIST.concat([NO_TEAM])},
 	{key:'leader', label:'リーダーと専用カード', values: LEADERS, scroll:true},
 	{key:'set', label:'商品', values: SET_LIST.map(function(s){ return s[0]; }), scroll:true, labelOf:function(v){ return esc(setLabel(v)); }}
 ];
@@ -128,13 +130,13 @@ function fromURL(){
 /* ===== 關鍵字＋語法（類 Scryfall） =====
  * 一般字：空格＝且、-字＝排除、"片語"
  * 欄位：名:/n:  文:/o:  ID:  註:  繪:/a:
- * c:顏色 t:種類 k:構築分類 l:リーダー（本人＋專用卡） s:商品代碼 is:標記（顏色、種類也可用中文、英文）
+ * c:顏色 t:種類 k:構築分類 l:リーダー（本人＋專用卡） team:所屬 s:商品代碼 is:標記（顏色、種類也可用中文、英文）
  * 數值 cost / hp：= : > >= < <= !=
  */
 var FIELD_ALIAS = {'名':'name','NAME':'name','N':'name','文':'text','TEXT':'text','O':'text','ID':'id','註':'memo','MEMO':'memo','繪':'art','A':'art'};
 var KEY_ALIAS = {'COST':'costN','コスト':'costN','費用':'costN','HP':'hpN','体力':'hpN',
 	'C':'color','COLOR':'color','色':'color','顏色':'color','T':'type','TYPE':'type','種類':'type','K':'kind','KIND':'kind','分類':'kind',
-	'L':'leader','LEADER':'leader','リーダー':'leader','S':'set','SET':'set','商品':'set','IS':'is'};
+	'L':'leader','LEADER':'leader','リーダー':'leader','TEAM':'team','所屬':'team','所属':'team','S':'set','SET':'set','商品':'set','IS':'is'};
 var NUM_KEYS = ['costN', 'hpN'];
 function numCompare(op, v, n){
 	if(v == null || isNaN(v)) return false;
@@ -199,7 +201,7 @@ function hay(x, field, comments){
 	if(field == 'memo') return norm(comments[c[ID]] || '');
 	if(field == 'text') return x.hay.t || (x.hay.t = norm(plain(c[TEXT])));
 	if(!x.hay.a){
-		x.hay.a = norm([c[NAME], c[KANA], c[TYPE], c[COLOR], kindOf(c), c[TT], ruleText(c), plain(c[TEXT]), ALT_ART[c[ID]].map(function(a){ return a[0] + ' ' + a[2] + ' ' + a[5]; }).join(' ')].join('\u0001'));
+		x.hay.a = norm([c[NAME], c[KANA], c[TYPE], c[COLOR], kindOf(c), c[TT], ruleText(c), teamsOf(c).join(' '), plain(c[TEXT]), ALT_ART[c[ID]].map(function(a){ return a[0] + ' ' + a[2] + ' ' + a[5]; }).join(' ')].join('\u0001'));
 	}
 	return x.hay.a + '\u0001' + norm(comments[c[ID]] || '');
 }
@@ -275,7 +277,7 @@ function renderFacets(){
 	var html = '<div class="helpbox">每一組：<b>沒選＝不限制</b>，選了＝只要這些。同組任一符合，不同組要同時符合。數字＝符合其他條件、且具有該選項的張數（0 的選項會變淡）。<br>' +
 		'<details><summary><b>搜尋框語法</b>（可和下方條件一起用）</summary>' +
 		'空格＝且，<code>-字</code>＝排除，<code>"…"</code>＝片語；<code>名:</code> <code>文:</code> <code>ID:</code> <code>註:</code> 指定欄位<br>' +
-		'<code>c:</code>顏色　<code>t:</code>種類　<code>k:</code>構築分類　<code>l:</code>リーダー（本人＋專用卡）　<code>s:</code>商品代碼　<code>a:</code>繪師（顏色・種類也可用中文或英文）<br>' +
+		'<code>c:</code>顏色　<code>t:</code>種類　<code>k:</code>構築分類　<code>l:</code>リーダー（本人＋專用卡）　<code>team:</code>所屬　<code>s:</code>商品代碼　<code>a:</code>繪師（顏色・種類也可用中文或英文）<br>' +
 		'例：<code>c:紅 t:アタック cost<=1</code>　<code>l:Ras</code>　<code>is:ace 回復</code>　<code>t:リーダー hp:110</code><br>' +
 		'<b>數值</b> <code>cost</code> <code>hp</code>：<code>= > >= < <= !=</code><br>' +
 		'<b>標記</b> <code>is:ace</code> <code>is:exclusive</code>（リーダー専用）<code>is:neutral</code> <code>is:echo</code>（エコー）<code>is:ban</code>（前面加 <code>-</code> 為否定）</details></div>';
@@ -403,6 +405,7 @@ function infoTable(c){
 	r('卡名', '<b>' + esc(art[5] || c[NAME]) + '</b><br><small>' + esc(c[KANA]) + '</small>');
 	r('種類', esc(c[TYPE]) + (c[TT] ? '（' + c[TT] + '）' : '') + (c[ACE] ? '　<i class="tk" style="background:#b8860b">ACE</i>' : ''));
 	if(c[COLOR] != '無') r('顏色', chip(COLOR_HEX[c[COLOR]], c[COLOR]));
+	if(c[TYPE] == 'リーダー') r('所屬', esc(teamsOf(c).join('・')));
 	r('コスト', esc(c[COST]));
 	if(c[HP]) r('体力/攻撃力', c[HP] + ' / ' + c[ATK] + '　→　覚醒 ' + c[AHP] + ' / ' + c[AATK]);
 	r('ビルドルール', esc(ruleText(c)));
