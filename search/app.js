@@ -412,7 +412,6 @@ function infoTable(c){
 	if(LIMIT[c[ID]] !== undefined) r('制限', LIMIT[c[ID]] ? 'Limited：最多 ' + LIMIT[c[ID]] + ' 張' : '<b style="color:#e53935">BAN：不能放入牌組</b>');
 	if(lead) r(c[TYPE] == 'リーダー' ? '專用卡' : 'リーダー', '<button class="btn" id="unitBtn">列出《' + esc(lead) + '》與專用卡 ›</button>');
 	if(c[TEXT]) rows.push('<tr><td colspan="2">' + formatText(c[TEXT]) + '</td></tr>');
-	if(art[2]) rows.push('<tr><td colspan="2"><small>Illust. ' + esc(art[2]) + '</small></td></tr>');
 	return '<table class="info">' + rows.join('') + '</table>';
 }
 /* 同一張卡的各版本（再錄／異圖）：key = 版本卡號 */
