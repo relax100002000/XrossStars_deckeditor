@@ -314,8 +314,8 @@ function renderActive(){
 }
 function cardTile(x, i){
 	var c = x.c, h = isHoriz(c) ? ' horiz' : '';
-	var dn = deckCopies(c);
-	return '<button class="card" data-idx="' + i + '"><div class="imgwrap' + h + '"><img loading="lazy" decoding="async" src="' + esc(thumb(c)) + '" alt="">' + (dn ? '<span class="inDeck">×' + dn + '</span>' : '') + (isBanned(c) ? '<span class="ban">BAN</span>' : '') + '</div>' +
+	var dn = deckCopies(c), ban = isBanned(c) ? ' banned' : (LIMIT[c[ID]] !== undefined ? ' restricted' : '');
+	return '<button class="card" data-idx="' + i + '"><div class="imgwrap' + h + ban + '"><img loading="lazy" decoding="async" src="' + esc(thumb(c)) + '" alt="">' + (dn ? '<span class="inDeck">×' + dn + '</span>' : '') + '</div>' +
 		'<div class="cap"><div class="cid">' + esc(deckCardId(c)) + '</div><div class="cname">' + esc(artRow(c)[5] || c[NAME]) + '</div></div></button>';
 }
 var RES = [];
