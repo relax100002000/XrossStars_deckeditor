@@ -498,6 +498,7 @@ function showInfotable(c)
 	if(c[HP]) str += infoRow("体力/攻撃力", c[HP] + " / " + c[ATK] + "　→　覚醒 " + c[AHP] + " / " + c[AATK]);
 	if(c[RULE]) str += infoRow("ビルドルール", escapeHtml(ruleText(c)));
 	if(LIMIT[c[ID]] !== undefined) str += infoRow("<b style='color:#c62828;'>制限</b>", LIMIT[c[ID]] ? "Limited：最多 " + LIMIT[c[ID]] + " 張" : "BAN：不能放入牌組");
+	if(pairsOf(c).length) str += infoRow("<b style='color:#c62828;'>BANペア</b>", "不能和" + escapeHtml(pairText(c)) + "同時放入牌組");
 	if(lead) str += infoRow(c[TYPE] == "リーダー" ? "專用卡" : "リーダー", (c[TYPE] == "リーダー" ? (exclusive[lead] || []).map(function(x) { return escapeHtml(x[NAME]) + "（" + x[TYPE] + "）"; }).join("<br>") + "<br>" : "") +
 		"<button class='small-btn' onclick=\"searchLeader(cardById['" + c[ID] + "'][TYPE] == 'リーダー' ? cardById['" + c[ID] + "'][NAME] : leaderOf(cardById['" + c[ID] + "']))\">列出</button>");
 	if(c[TEXT]) str += "<tr><td colspan='2'>" + formatText(c[TEXT]) + "</td></tr>";

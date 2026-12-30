@@ -23,13 +23,14 @@ Xross Stars（クロススターズ／クロスタ）的組牌器，以 WIXOSS_d
 - 更新檔案後要把 `search/sw.js` 的 `CACHE` 版本往上加
 
 ## 構築規則
-依[クイックマニュアル](https://assets.xross-stars.com/rules/quick-manual/document.pdf)、公式デッキビルダー的檢查項目、[Limited・BANカード](https://xross-stars.com/rules/limited-ban)（2026/7/13 更新）。
+依[クイックマニュアル](https://assets.xross-stars.com/rules/quick-manual/document.pdf)、公式デッキビルダー的檢查項目、[Limited・BANカード](https://xross-stars.com/rules/limited-ban)（2026/7/13 更新）與 [BANペア公告](https://xross-stars.com/news/limitedban20261230)（2026/12/30 施行）。
 
 - リーダー 4 張，同名 1 張（「Ras」和「Ras (IGV)」是不同名）
 - デッキ 50 張（アタック・メモリア）：同名 4 張、ACE 合計 8 張、顏色要和任一リーダー相同、要符合卡片的ビルドルール
 - タクティクス 5 張，同名 1 張；PPチケット另外 1 張，不算在 5 張內
 - PPカード可以查詢，但不列入牌組
 - BAN：エナジーチャージャー；Limited：目前沒有
+- BANペア（兩張不能同時放入）：アブソリュートドミニオン × 魔王再臨。官網 API 沒有這項資料，公告時手動改 `js/common.js` 的 `BAN_PAIR`
 
 ## 檔案
 - `js/card_info.js`：卡片資料（由 `tools/export_card_info_console.js` 產生，勿手改）
@@ -37,7 +38,7 @@ Xross Stars（クロススターズ／クロスタ）的組牌器，以 WIXOSS_d
 - `js/function.js`：`index.html` 專用；`search/app.js`：搜尋頁專用
 
 ## 資料
-[公式カードリスト](https://xross-stars.com/card)（2026-12-24 取得）：BP01～BP05、ST01～ST04、AN01、LO、PR，共 441 種／824 個版本。
+[公式カードリスト](https://xross-stars.com/card)（2026-12-24 取得，12-30 確認張數沒有變動）：BP01～BP05、ST01～ST04、AN01、LO、PR，共 441 種／824 個版本。
 
 - 更新：在官方カードリスト頁的 Console 執行 `tools/export_card_info_console.js`，用下載的檔案覆蓋 `js/card_info.js`（Limited・BAN 也會一起更新）
 - リーダー的所屬（CR／Neo-Porte／REJECT／VSPO!）不在卡片欄位裡，是用官網的 tag 篩選反查的（`tag` 要搭配 `type=leader` 才有作用）
@@ -48,6 +49,9 @@ Xross Stars（クロススターズ／クロスタ）的組牌器，以 WIXOSS_d
 © Game & Co.
 
 ## Release note
+20261230 v1.06
+1. 新增 BANペア（2026/12/30 施行）：《アブソリュートドミニオン》和《魔王再臨》不能同時放入牌組；加卡時擋下，讀入的舊牌組會提示並加框，卡片資料顯示 BANペア 對象（index.html 與 search/ 都適用）
+
 20261228 v1.05
 1. search/：黑暗模式下卡片資料表內的按鈕（如「列出專用卡」「關聯卡」）看不到字，改為淺色底深色字
 

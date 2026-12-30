@@ -410,6 +410,7 @@ function infoTable(c){
 	if(c[HP]) r('体力/攻撃力', c[HP] + ' / ' + c[ATK] + '　→　覚醒 ' + c[AHP] + ' / ' + c[AATK]);
 	r('ビルドルール', esc(ruleText(c)));
 	if(LIMIT[c[ID]] !== undefined) r('制限', LIMIT[c[ID]] ? 'Limited：最多 ' + LIMIT[c[ID]] + ' 張' : '<b style="color:#e53935">BAN：不能放入牌組</b>');
+	if(pairsOf(c).length) r('BANペア', '不能和' + esc(pairText(c)) + '同時放入牌組');
 	if(lead) r(c[TYPE] == 'リーダー' ? '專用卡' : 'リーダー', '<button class="btn" id="unitBtn">列出《' + esc(lead) + '》與專用卡 ›</button>');
 	if(c[TEXT]) rows.push('<tr><td colspan="2">' + formatText(c[TEXT]) + '</td></tr>');
 	return '<table class="info">' + rows.join('') + '</table>';

@@ -15,6 +15,11 @@ const TACTICS_MAX = 5;
 const TICKET_MAX = 1;
 const ACE_MAX = 8;
 const SAME_NAME_MAX = 4;
+// BANペア：兩張不能同時放進牌組 (2026/12/30 起；官網 API 沒有這項資料，公告時手動更新)
+// https://xross-stars.com/news/limitedban20261230
+const BAN_PAIR = [
+	["BP05-024", "BP05-059"]	// アブソリュートドミニオン × 魔王再臨
+];
 
 // 牌組各區：[代號, 名稱, 張數]
 const ZONE_LIST = ["leader", "main", "tactics", "ticket"];
@@ -152,6 +157,17 @@ function deckSize(deck) { return ZONE_LIST.reduce(function(n, z) { return n + de
 function countIn(arr, c) { return arr.filter(function(x) { return x[ID] == c[ID]; }).length; }
 function aceCount(deck) { return deck.main.filter(function(c) { return c[ACE]; }).length; }
 function isBanned(c) { return LIMIT[c[ID]] === 0; }
+// BANペア的另一張卡 [列]
+function pairsOf(c)
+{
+	return BAN_PAIR.filter(function(p) { return p.indexOf(c[ID]) != -1; }).map(function(p) { return cardById[p[0] == c[ID] ? p[1] : p[0]]; }).filter(Boolean);
+}
+// 牌組裡已有的BANペア對象；沒有則為 null
+function pairInDeck(c, deck)
+{
+	return pairsOf(c).filter(function(x) { return deck[zoneOf(x)].some(function(y) { return y[ID] == x[ID]; }); })[0] || null;
+}
+function pairText(c) { return pairsOf(c).map(function(x) { return "《" + x[NAME] + "》"; }).join("、"); }
 function maxCopies(c)
 {
 	var n = zoneOf(c) == "main" ? SAME_NAME_MAX : zoneOf(c) ? 1 : 0;
@@ -164,6 +180,8 @@ function limitReason(c, deck)
 	var z = zoneOf(c);
 	if(!z) return "PPカード不列入牌組構築（每副牌另備 5 張 PPカード）";
 	if(isBanned(c)) return "《" + c[NAME] + "》是 BAN 卡，不能放入牌組";
+	var pair = pairInDeck(c, deck);
+	if(pair) return "BANペア：不能和牌組裡的《" + pair[NAME] + "》同時放入";
 	var n = countIn(deck[z], c), max = maxCopies(c);
 	if(n >= max) return z == "main" ? "同名卡最多 " + max + " 張" : z == "leader" ? "同名的リーダー只能放 1 張" : z == "ticket" ? "PPチケット只有 1 張" : "相同的タクティクス只能放 1 張";
 	if(deck[z].length >= ZONE_MAX[z]) return ZONE_LABEL[z] + "最多 " + ZONE_MAX[z] + " 張";
@@ -186,7 +204,7 @@ function fitReason(c, leaders)
 function isUsable(c, deck)
 {
 	var z = zoneOf(c);
-	if(!z || isBanned(c) || fitReason(c, deck.leader)) return false;
+	if(!z || isBanned(c) || pairInDeck(c, deck) || fitReason(c, deck.leader)) return false;
 	return z != "leader" || deck.leader.length < LEADER_MAX || countIn(deck.leader, c) > 0;
 }
 
@@ -211,11 +229,15 @@ function deckWarnings(deck)
 			if(why) w.push("《" + c[NAME] + "》" + why);
 		});
 	});
+	BAN_PAIR.forEach(function(p) {
+		var a = cardById[p[0]], b = cardById[p[1]];
+		if(a && b && countIn(deck[zoneOf(a)], a) && countIn(deck[zoneOf(b)], b)) w.push("BANペア：《" + a[NAME] + "》和《" + b[NAME] + "》不能同時放入");
+	});
 	return w;
 }
 
 // 牌組裡不合規則的卡 (紅框)
-function isBadInDeck(c, deck) { return isBanned(c) || !!fitReason(c, deck.leader); }
+function isBadInDeck(c, deck) { return isBanned(c) || !!pairInDeck(c, deck) || !!fitReason(c, deck.leader); }
 
 // 把目前リーダー的專用卡補到各 4 張，直接改 deck.main；回傳加入的張數
 function addExclusives(deck)
